@@ -8,6 +8,9 @@ const showSplash = useSplashVisible()
 // `:root[data-theme='dark']` token block applies to the whole page,
 // splash included.
 const colorMode = useColorMode()
+// The theme used to be kept in a cookie (decode-theme): cleared from browsers
+// that still have it.
+onMounted(() => { document.cookie = 'decode-theme=; Max-Age=0; path=/; SameSite=Lax' })
 
 // Site-wide head/SEO defaults — each page overrides title/description/
 // image through usePageSeo(). `lang` follows the URL's language, so the
@@ -68,7 +71,7 @@ useSeoMeta({
   ogDescription: siteDescription,
   ogUrl: canonicalUrl,
   ogLocale: () => (language.value === 'fr' ? 'fr_CH' : 'en_US'),
-  ogImage: new URL('/og-image.png', siteUrl).href,
+  ogImage: new URL('/og-image.png?v=2', siteUrl).href,
   ogImageWidth: 1200,
   ogImageHeight: 630,
   ogImageAlt: 'DE.CO.DE, an open multimedia guide exploring disinformation',

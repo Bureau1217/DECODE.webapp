@@ -1,18 +1,14 @@
 /**
- * Light/dark theme — SiteFooter's DARK MODE toggle. A cookie (same reason
- * as useLanguage.ts): SSR renders <html data-theme> itself (app.vue), so
- * a dark-mode visitor never gets a flash of the light theme first.
+ * Light/dark theme — SiteFooter's DARK MODE toggle. Kept for the visit only
+ * (15 Dec 2026): not saved, so every visit starts light, on desktop and
+ * mobile. Shared state, so SSR still renders <html data-theme> (app.vue).
  * Every color it switches lives in app/assets/css/main.css's
  * `:root[data-theme='dark']` block.
  */
 export type ColorMode = 'light' | 'dark'
 
 export function useColorMode() {
-  return useCookie<ColorMode>('decode-theme', {
-    default: () => 'light',
-    sameSite: 'lax',
-    maxAge: 60 * 60 * 24 * 365,
-  })
+  return useState<ColorMode>('color-mode', () => 'light')
 }
 
 /**
@@ -40,7 +36,7 @@ export function useToggleColorMode() {
     root.classList.add('vt-theme')
     const transition = doc.startViewTransition(async () => {
       colorMode.value = next
-      // The cookie's ref updates now; <html data-theme> with Vue's next render.
+      // The state updates now; <html data-theme> with Vue's next render.
       root.setAttribute('data-theme', next)
       await nextTick()
     })

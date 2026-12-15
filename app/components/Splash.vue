@@ -148,7 +148,8 @@ function basicsLabel(index: number): string | undefined {
 const LINE_SHIFT_EM = 0.6
 const HEADLINE_SIDE_MARGIN = 0.04 // of the viewport's width, each side
 function sentenceOffset(index: number) {
-  if (headlineWords.value.length < 2 || SPLASH_BEAT || SPLASH_PANELS) return '0px'
+  // Mobile (15 Dec 2026): no stagger, each line centred.
+  if (headlineWords.value.length < 2 || SPLASH_BEAT || SPLASH_PANELS || pageWidth.value <= 1150) return '0px'
   const fontSize = headlineFontSize.value
   const lineWidth = (lineWidthsEm.value[headlineIndex.value]?.[index] ?? 0) * fontSize
   const room = Math.max(0, (headlineMaxWidth.value - lineWidth) / 2)
@@ -992,6 +993,15 @@ function buildSentenceMasks() {
       height: box.bottom - box.top + m * 2,
     }))
     mask.bites = []
+    // Mobile (15 Dec 2026): one plain rectangle round every line, not
+    // following the words' lengths.
+    if (stripTop.value && mask.base.length) {
+      const left = Math.min(...mask.base.map((r) => r.left))
+      const top = Math.min(...mask.base.map((r) => r.top))
+      const right = Math.max(...mask.base.map((r) => r.left + r.width))
+      const bottom = Math.max(...mask.base.map((r) => r.top + r.height))
+      mask.base = [{ left, top, width: right - left, height: bottom - top }]
+    }
   }
   // Every edge on a coarse grid of screen pixels. Edges that nearly line up then
   // line up exactly, so the silhouette only has real steps, never a tiny jog, and
@@ -2358,7 +2368,8 @@ function computeGrid() {
   // offset is also a top-of-splash offset.
   // Mobile: half the width (the ticker inside needs the room), the same
   // as SiteNav's own mobile MENU tab.
-  tabHeight.value = window.innerHeight * 0.035
+  // Mobile (15 Dec 2026): half the size, its text smaller (the CSS).
+  tabHeight.value = isMobile ? Math.max(18, window.innerHeight * 0.024) : window.innerHeight * 0.035
   // Wide enough for the still label (TAB_SHORT), its 2% sides and shoulders.
   // The text's own width (a range round it: the element's scrollWidth is at
   // least the tab's current width, so the tab grew by its margin each time).
@@ -2368,7 +2379,8 @@ function computeGrid() {
   const stillWidth = stillRange ? Math.ceil(stillRange.getBoundingClientRect().width) + 8 : 0
   const fitted = stillWidth / 0.96 + tabHeight.value * (TAB_LEFT_DX_RATIO + TAB_RIGHT_DX_RATIO)
   // Its label's width (not a share of the window: it would widen with it).
-  tabWidth.value = Math.min(window.innerWidth * 0.9, fitted || window.innerWidth * (isMobile ? 0.5 : 0.25))
+  // Mobile: half the screen, whatever its label (it slides past anyway).
+  tabWidth.value = isMobile ? window.innerWidth * 0.5 : Math.min(window.innerWidth * 0.9, fitted || window.innerWidth * 0.25)
   tabTop.value = window.innerHeight * 0.015
   pageWidth.value = window.innerWidth
 
@@ -4150,10 +4162,9 @@ function placeSubtitle() {
   // splash's height), the two as one block centred in the grid, up or down.
   if (SPLASH_BASICS && g) {
     const gap = Math.round(g.boxH * BASICS_SUBTITLE_GAP)
-    // world (the splash, 22 Nov 2026): the headline itself on the grid's
-    // middle, as the image strip, the subtitle under it; otherwise the two
-    // as one block centred there.
-    const block = SPLASH_WORLD ? frameBottom - frameTop : frameBottom - frameTop + gap + subtitle.offsetHeight
+    // The headline and its subtitle as one block centred there (15 Dec 2026:
+    // world's headline alone on the middle left the pair sitting low).
+    const block = frameBottom - frameTop + gap + subtitle.offsetHeight
     const target = splashTop + (g.top + g.bottom) / 2 - block / 2
     const lift = Math.round(frameTop + groupLift.value - target)
     if (Math.abs(lift - groupLift.value) > 1) {
@@ -4304,7 +4315,7 @@ const STAND_MOBILE_MIN_SPACE = 16
 // of one), and the images 5% taller than the band's own height would make
 // them (22 Nov 2026).
 const STAND_MOBILE_SUBTITLE_SPACE = 0.35
-const STAND_MOBILE_IMAGE_SCALE = 1.05
+const STAND_MOBILE_IMAGE_SCALE = 1.05 * 1.035 // and 3.5% more (15 Dec 2026)
 function placeStandMobile() {
   if (!grid.value || !splashEl.value) return false
   const head = sentencesEl.value?.getBoundingClientRect().height ?? 0
@@ -7140,10 +7151,17 @@ onUnmounted(() => {
     margin-top: var(--subtitle-gap, 0);
   }
 
+  /* Smaller against the headline (15 Dec 2026: at 12pt the two read too
+     close in size), the same as the tab's sentence. */
   .splash-subtitle-box {
-    padding: 8px 10px;
-    /* The same size as the tab's sentence (.splash-tab-ticker-track). */
-    font-size: 12pt;
+    padding: 6px 8px;
+    font-size: 9pt;
+  }
+
+  /* The tab half its desktop size (computeGrid), its sentence with it. */
+  .splash-tab-ticker-link .splash-tab-ticker-track {
+    font-size: 9pt;
+    padding: 1px 0 3px;
   }
 
   /* Only the CMS's first line, which ends on "disinformation". */
@@ -7739,6 +7757,14 @@ onUnmounted(() => {
 
 .splash.is-shelf-keywords .splash-subtitle-box {
   font-size: 10pt;
+}
+
+/* Mobile: smaller against the headline (see the mobile block above). */
+@media (max-width: 1150px) {
+  .splash.is-stand-middle .splash-subtitle-box,
+  .splash.is-shelf-keywords .splash-subtitle-box {
+    font-size: 9pt;
+  }
 }
 
 .splash.is-shelf-keywords .splash-image-number {
