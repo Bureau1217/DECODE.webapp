@@ -7556,6 +7556,12 @@ onUnmounted(() => {
    gap: STAND_CAPTION) hang under it. Not lifted with the headline. */
 .splash.is-keywords-stand .splash-images {
   transform: translateY(calc(-50% + 15px));
+}
+
+/* Its own rule, and more specific than the row's lift: beside the transform,
+   the build's minifier folded `translate: none` into it, so the row's
+   --group-lift still raised the strip above the grid's middle (15 Dec 2026). */
+.splash.is-row.is-keywords-stand .splash-images {
   translate: none;
 }
 
