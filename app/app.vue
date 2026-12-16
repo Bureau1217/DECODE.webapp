@@ -71,7 +71,7 @@ useSeoMeta({
   ogDescription: siteDescription,
   ogUrl: canonicalUrl,
   ogLocale: () => (language.value === 'fr' ? 'fr_CH' : 'en_US'),
-  ogImage: new URL('/og-image.png?v=2', siteUrl).href,
+  ogImage: new URL('/og-image.png?v=3', siteUrl).href,
   ogImageWidth: 1200,
   ogImageHeight: 630,
   ogImageAlt: 'DE.CO.DE, an open multimedia guide exploring disinformation',

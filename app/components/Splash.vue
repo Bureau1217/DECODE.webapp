@@ -3700,8 +3700,28 @@ function shuffleFrame(finalSeed: number, ticks: number[], locks: number[][], tar
 // ahead of the letters (so it's showing when they start), the two landing
 // together (.is-spawn's width transition: the letters' time and the lead).
 const SPAWN_LEAD_MS = 300
+// When the next change is due (Date.now: wall-clock time, which goes on while
+// the computer sleeps). A change that comes far later than that was held up
+// (a sleeping computer, a long-hidden tab the visibility event missed): the
+// splash is put right and the cycle starts afresh, instead of a change
+// playing out of step over a stale frame (16 Dec 2026).
+let headlineDueAt = 0
+const HEADLINE_LATE_MS = 5000
+function scheduleHeadline(ms: number) {
+  clearTimeout(headlineTimer)
+  headlineDueAt = Date.now() + ms
+  headlineTimer = setTimeout(nextHeadline, ms)
+}
 async function nextHeadline(target?: number, from?: string[]) {
   if (leaving.value || !splashEl.value) return
+  if (target === undefined && headlineDueAt && Date.now() - headlineDueAt > HEADLINE_LATE_MS) {
+    headlineDueAt = 0
+    stopHeadlineCycle()
+    handleResize()
+    startHeadlineCycle()
+    return
+  }
+  headlineDueAt = 0
   if (IMAGES_SPAWN && !SPLASH_PANELS) {
     spawnNext()
     // Beat: the globe turns with them, landing with the letters.
@@ -3733,7 +3753,7 @@ async function nextHeadline(target?: number, from?: string[]) {
   shuffleFrame(MASK_SEED + headlineIndex.value * 7919, ticks, locks, targets)
   // Panels: the pointer chooses (onPanelsMove), no cycle.
   if (SPLASH_PANELS) return
-  headlineTimer = setTimeout(nextHeadline, HEADLINE_MORPH_MS + headlineHold() - (IMAGES_SPAWN ? SPAWN_LEAD_MS : 0))
+  scheduleHeadline(HEADLINE_MORPH_MS + headlineHold() - (IMAGES_SPAWN ? SPAWN_LEAD_MS : 0))
 }
 // Panels: the pointer's x across the screen picks one of the headlines (as many
 // bands as there are): the image changes at once, the headline deciphers to
@@ -3845,7 +3865,7 @@ function startHeadlineCycle() {
   clearTimeout(headlineTimer)
   if (!ALT_CELLS && !ALT_HOVER && !SPLASH_BEAT) startCrossing()
   if (headlines.value.length < 2 || window.matchMedia('(prefers-reduced-motion: reduce)').matches || SPLASH_PANELS || HEADLINE_STILL) return
-  headlineTimer = setTimeout(nextHeadline, headlineHold())
+  scheduleHeadline(headlineHold())
 }
 function stopHeadlineCycle() {
   if (ALT_CELLS) clearCells()
@@ -4416,13 +4436,26 @@ function onVisibility() {
     spawnTimer = undefined
     pausedHeadline = splashIntro.value === 'done' && !HEADLINE_STILL && !SPLASH_PANELS && headlines.value.length > 1
     clearTimeout(headlineTimer)
+    // A change caught half-way (its letters, the frame's pieces, the masses)
+    // lands at once: its timers would otherwise fire late and out of step
+    // (the browser holds a hidden tab's timers back by up to a minute, and a
+    // computer asleep by hours), leaving the frame in pieces over a headline
+    // half-deciphered.
+    if (splashIntro.value === 'done') {
+      stopHeadlineCycle()
+      nextTick(buildSentenceMasks)
+    }
     return
   }
+  // Back: everything measured again (the window may have changed meanwhile),
+  // the frame rebuilt round the headline as it stands.
+  if (splashIntro.value === 'done') handleResize()
   if (pausedSpawn) {
     if (SPAWN_FLOW) spawnTimer = setTimeout(flowNext, 600) as unknown as ReturnType<typeof setInterval>
     else spawnTimer = setInterval(spawnNext, SPAWN_EVERY_MS)
   }
-  if (pausedHeadline) headlineTimer = setTimeout(nextHeadline, headlineHold())
+  if (pausedHeadline) startHeadlineCycle()
+  else if (splashIntro.value === 'done' && !ALT_CELLS && !ALT_HOVER && !SPLASH_BEAT) startCrossing()
   pausedSpawn = false
   pausedHeadline = false
 }

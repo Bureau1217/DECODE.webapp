@@ -113,6 +113,11 @@ function selectCategory(slug: string | null) {
   overflow-x: auto;
   scrollbar-width: none;
   background: var(--color-brand-resources);
+  /* The same 30px as the CONCEPTS band beside it, made the same way: 29px of
+     colour over a 1px rule (16 Dec 2026). The grid comes up under that rule
+     (.resources-grid's margin), so its first cards' own top line isn't drawn
+     a second time below it, and the rule stays while the grid scrolls. */
+  border-bottom: 1px solid var(--color-border-strong);
   /* Held under the index bar while the grid scrolls (.app-content, app.vue,
      is what scrolls, and it already starts under the bar). */
   position: sticky;
@@ -144,6 +149,10 @@ function selectCategory(slug: string | null) {
      too since ResourceCard's titles became single-line (nowrap), which
      would otherwise widen a column to fit the longest title. */
   grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.resources-filter + .resources-grid {
+  margin-top: -1px;
 }
 
 /* ResourceCard draws its own top and left lines, inside its box. The

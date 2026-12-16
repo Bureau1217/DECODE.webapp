@@ -902,6 +902,32 @@ html.vt-theme::view-transition-group(*) {
   animation-duration: 0.7s;
 }
 
+/* The footer's dark mode dot (SiteFooter.vue) turns its half turn while the
+   page fades: its own layer, out of the page's frozen pictures (where its CSS
+   rotation never showed), the new dot turning into place from the old one's
+   angle, the old one gone at once (16 Dec 2026). */
+html.vt-theme .footer-dark-mode-dot {
+  view-transition-name: theme-dot;
+}
+
+html.vt-theme::view-transition-group(theme-dot) {
+  animation: none;
+}
+
+html.vt-theme::view-transition-old(theme-dot) {
+  animation: none;
+  opacity: 0;
+}
+
+html.vt-theme::view-transition-new(theme-dot) {
+  animation: theme-dot-turn 0.6s cubic-bezier(0.3, 0, 0.15, 1);
+}
+
+@keyframes theme-dot-turn {
+  from { transform: rotate(-180deg); }
+  to { transform: none; }
+}
+
 /* The texts that slide on their own (the splash's tab, the strip's old
    scroll, the phone's nav sentence) held still while the colours fade: the
    page's old picture is frozen as it fades out over the live one, so they
