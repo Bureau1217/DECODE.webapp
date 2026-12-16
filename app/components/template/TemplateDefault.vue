@@ -41,6 +41,8 @@ const props = defineProps<{
   /** Its place in the guide (its card's index): its dotted country, as on the card. */
   index?: number
 }>()
+// A drawing gets a positive grey, not the photos' negative (useLineArt).
+const lineArt = useLineArt(() => props.page.header_image?.url)
 
 // Only 'text' blocks are rendered — citation/cta/gallery/resources blocks
 // aren't built yet (see page-selects.ts's own note on this; same scope
@@ -101,7 +103,7 @@ const toolButtonColor = computed(() => (props.badgeColor === BADGE_COLORS[1] ? d
     <article ref="articleEl" class="article-detail" :class="`detail-lines-${drawState}`">
       <div v-if="page.header_image" class="article-detail-cover">
         <div v-if="country && countryOnTop" class="article-detail-country"><CardCountry kind="guide" :index="index!" /></div>
-        <img :src="page.header_image.url" :width="page.header_image.width" :height="page.header_image.height" :alt="cleanAlt(page.header_image.alt, page.title)" :style="sharedPart('image')">
+        <img :class="{ 'is-line-art': lineArt }" :src="page.header_image.url" :width="page.header_image.width" :height="page.header_image.height" :alt="cleanAlt(page.header_image.alt, page.title)" :style="sharedPart('image')">
       </div>
 
       <header class="article-detail-header">

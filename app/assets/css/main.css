@@ -457,6 +457,19 @@ img.no-duotone {
   filter: url(#duotone-card-gray);
 }
 
+/* A drawing (useLineArt: lines on a white ground), in light mode: a positive
+   grey (app.vue's #duotone-line), not the negative, which made its white
+   ground a flat grey block. Dark mode keeps its negative: bright lines on the
+   near-black page. On a guide card's hover, the drawing in plain greys. */
+img.is-line-art:not(.no-duotone):not(:hover) {
+  filter: url(#duotone-line);
+}
+
+.guide-card:hover img.is-line-art:not(.no-duotone),
+:root[data-theme='dark'] .guide-card:hover img.is-line-art:not(.no-duotone) {
+  filter: grayscale(1);
+}
+
 /* Opening or leaving a tool (plugins/tool-view-transition.client.ts): the
    browser's own cross-fade of the whole page, just slower and eased. */
 html.vt-tool-fade::view-transition-old(root),

@@ -15,6 +15,8 @@ const props = defineProps<{
 
 const badgeColor = computed(() => badgeColorFor(props.index))
 const { onHover, onLeave } = useArticleCardHighlight(computed(() => props.item))
+// A drawing gets a positive grey, not the photos' negative (useLineArt).
+const lineArt = useLineArt(() => props.item.header_image?.url)
 
 // Opening the article (and closing back into this card): see
 // useSharedTransition.
@@ -34,7 +36,7 @@ const { style: sharedPart, open } = useCardTransition(() => props.item.id, () =>
          utils/cardCountry.ts): the first card's at the top left. -->
     <CardCountry kind="guide" :index="index" editable />
     <div class="guide-card-image-wrap">
-      <img v-if="item.header_image" :src="item.header_image.url" :width="item.header_image.width" :height="item.header_image.height" :alt="cleanAlt(item.header_image.alt, item.title)" :style="sharedPart('image')">
+      <img v-if="item.header_image" :class="{ 'is-line-art': lineArt }" :src="item.header_image.url" :width="item.header_image.width" :height="item.header_image.height" :alt="cleanAlt(item.header_image.alt, item.title)" :style="sharedPart('image')">
     </div>
     <h2 class="guide-card-title text-h2" :style="sharedPart('title')">{{ item.title }}</h2>
     <!-- Under the title, same order as on the opened article

@@ -174,6 +174,24 @@ watch(
           <feFuncB type="table" tableValues="0.94902 0.63922" />
         </feComponentTransfer>
       </filter>
+      <!-- A drawing's version (main.css, img.is-line-art; useLineArt): the
+           same grays, but positive, not a negative: the white ground stays
+           the silver's palest (#f4f4f2), the black lines a mid grey
+           (#5f6163), so it reads as a drawing, not a dull grey block. -->
+      <filter id="duotone-line">
+        <feColorMatrix
+          type="matrix"
+          values="0.299 0.587 0.114 0 0
+                  0.299 0.587 0.114 0 0
+                  0.299 0.587 0.114 0 0
+                  0     0     0     1 0"
+        />
+        <feComponentTransfer color-interpolation-filters="sRGB">
+          <feFuncR type="table" tableValues="0.37255 0.95686" />
+          <feFuncG type="table" tableValues="0.38039 0.95686" />
+          <feFuncB type="table" tableValues="0.38824 0.94902" />
+        </feComponentTransfer>
+      </filter>
       <!-- Dark mode's version (main.css): same grayscale -> negative, but
            spread over nearly the full range (#e9e9e7 -> #1c1c1c) instead
            of compressed into a pale band — bright negatives on the

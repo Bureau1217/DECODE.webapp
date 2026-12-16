@@ -29,15 +29,13 @@ const badgeColor = computed(() => toolColorFor(props.index))
 // - the map is a dark sea, so its brighter half (land, desert) goes coral;
 // - the newspapers are mostly white paper: their brighter half (the paper) takes
 //   a pale lilac, at under half strength, the ink staying light silver;
-// - the phone farm's brightest 40% (walls, window) take a pale teal, at under
-//   half strength like the newspapers' lilac: at full strength its walls, one
-//   big even tone, read as a flat slab of deep green (16 Dec 2026).
+// - the phone farm's brightest 35% (walls, window) go teal.
 // soft: how gradually the colour comes in (1: across the whole band).
 // amount: how far into the colour the band goes (1: its full deep shade).
 const TOOL_VISUALS = [
   { url: '/nasa/europe-card.jpg', width: 1200, height: 900, band: [0.5, 1], soft: 0.6, amount: 1 },
   { url: '/tool-visuals/extension.jpg', width: 900, height: 589, band: [0.5, 1], soft: 1, amount: 0.45 },
-  { url: '/tool-visuals/bot.jpg', width: 720, height: 900, band: [0.6, 1], soft: 1, amount: 0.38 },
+  { url: '/tool-visuals/bot.jpg', width: 720, height: 900, band: [0.65, 1], soft: 1, amount: 1 },
 ] as const
 // /?nasa=world, /?nasa=south or /?nasa=broad: the map less centred on Europe
 // (the whole world, Africa with Europe above it, or, in Equal Earth, the Old
